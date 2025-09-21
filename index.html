@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EyeControl - Control Accesible por Vista</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header con información -->
+        <header class="header">
+            <h1>EyeControl</h1>
+            <p>Control tu dispositivo con el movimiento de tus ojos</p>
+            <div class="status-indicator" id="statusIndicator">
+                <span class="status-dot"></span>
+                <span class="status-text">Desconectado</span>
+            </div>
+        </header>
+
+        <!-- Panel de configuración -->
+        <section class="config-panel" id="configPanel">
+            <h2>Configuración</h2>
+            <div class="config-group">
+                <label for="sensitivityRange">Sensibilidad del cursor:</label>
+                <input type="range" id="sensitivityRange" min="1" max="10" value="5">
+                <span id="sensitivityValue">5</span>
+            </div>
+            <div class="config-group">
+                <label for="dwellTimeRange">Tiempo de permanencia (ms):</label>
+                <input type="range" id="dwellTimeRange" min="500" max="3000" value="1500" step="100">
+                <span id="dwellTimeValue">1500</span>
+            </div>
+            <div class="config-group">
+                <label>
+                    <input type="checkbox" id="blinkClick">
+                    Activar click por parpadeo
+                </label>
+            </div>
+            <div class="config-group">
+                <label>
+                    <input type="checkbox" id="mlTraining" checked>
+                    Activar entrenamiento ML
+                </label>
+            </div>
+            <button id="startButton" class="start-btn">Iniciar Eye Tracking</button>
+            <div class="ml-controls">
+                <button id="mlStatsBtn" class="ml-btn">📊 Ver Estadísticas ML</button>
+                <button id="mlRecommendBtn" class="ml-btn">🎯 Aplicar Recomendaciones</button>
+            </div>
+        </section>
+
+        <!-- Área principal de control -->
+        <main class="control-area" id="controlArea">
+            <!-- Cursor virtual -->
+            <div class="virtual-cursor" id="virtualCursor"></div>
+            
+            <!-- Área de prueba -->
+            <div class="test-area">
+                <h3>Área de Prueba</h3>
+                <div class="test-buttons">
+                    <button class="test-btn" data-action="click">Botón 1</button>
+                    <button class="test-btn" data-action="click">Botón 2</button>
+                    <button class="test-btn" data-action="click">Botón 3</button>
+                </div>
+                <div class="test-text">
+                    <input type="text" id="testInput" placeholder="Texto de prueba..." readonly>
+                </div>
+            </div>
+
+            <!-- Teclado virtual -->
+            <div class="virtual-keyboard hidden" id="virtualKeyboard">
+                <div class="keyboard-row">
+                    <button class="key" data-key="q">Q</button>
+                    <button class="key" data-key="w">W</button>
+                    <button class="key" data-key="e">E</button>
+                    <button class="key" data-key="r">R</button>
+                    <button class="key" data-key="t">T</button>
+                    <button class="key" data-key="y">Y</button>
+                    <button class="key" data-key="u">U</button>
+                    <button class="key" data-key="i">I</button>
+                    <button class="key" data-key="o">O</button>
+                    <button class="key" data-key="p">P</button>
+                </div>
+                <div class="keyboard-row">
+                    <button class="key" data-key="a">A</button>
+                    <button class="key" data-key="s">S</button>
+                    <button class="key" data-key="d">D</button>
+                    <button class="key" data-key="f">F</button>
+                    <button class="key" data-key="g">G</button>
+                    <button class="key" data-key="h">H</button>
+                    <button class="key" data-key="j">J</button>
+                    <button class="key" data-key="k">K</button>
+                    <button class="key" data-key="l">L</button>
+                    <button class="key" data-key="ñ">Ñ</button>
+                </div>
+                <div class="keyboard-row">
+                    <button class="key" data-key="z">Z</button>
+                    <button class="key" data-key="x">X</button>
+                    <button class="key" data-key="c">C</button>
+                    <button class="key" data-key="v">V</button>
+                    <button class="key" data-key="b">B</button>
+                    <button class="key" data-key="n">N</button>
+                    <button class="key" data-key="m">M</button>
+                    <button class="key space" data-key=" ">ESPACIO</button>
+                    <button class="key delete" data-key="backspace">⌫</button>
+                </div>
+            </div>
+        </main>
+
+        <!-- Video para captura de cámara (oculto) -->
+        <video id="videoElement" autoplay muted></video>
+        <canvas id="canvasElement"></canvas>
+    </div>
+
+    <script src="eye-tracking.js"></script>
+    <script src="ml-engine.js"></script>
+    <script src="app.js"></script>
+    
+    <script>
+        // Inicializar aplicación
+        window.addEventListener('DOMContentLoaded', () => {
+            window.eyeControlApp = new EyeControlApp();
+            
+            // Listener para eventos de parpadeo
+            document.addEventListener('eyeBlink', (e) => {
+                console.log('Parpadeo detectado:', e.detail);
+                
+                // Simular click en la posición del parpadeo
+                const clickEvent = new MouseEvent('click', {
+                    clientX: e.detail.position.x,
+                    clientY: e.detail.position.y,
+                    bubbles: true
+                });
+                
+                const element = document.elementFromPoint(e.detail.position.x, e.detail.position.y);
+                if (element && element !== document.body) {
+                    element.dispatchEvent(clickEvent);
+                    
+                    // Feedback visual
+                    if (window.eyeControlApp && window.eyeControlApp.showBlinkFeedback) {
+                        window.eyeControlApp.showBlinkFeedback(e.detail.position.x, e.detail.position.y);
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eye Tracking - Modo Simple</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .control-panel {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #ff6b6b;
+            transition: background 0.3s;
+        }
+        .status-dot.connected {
+            background: #51cf66;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        .btn {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+            margin: 5px;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .virtual-cursor {
+            position: fixed;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #40c057;
+            border-radius: 50%;
+            background: rgba(64, 192, 87, 0.3);
+            pointer-events: none;
+            z-index: 9999;
+            transition: all 0.1s;
+            display: none;
+        }
+        .virtual-cursor.active {
+            display: block;
+        }
+        .debug-info {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-family: monospace;
+            font-size: 14px;
+        }
+        .success { color: #51cf66; }
+        .error { color: #ff6b6b; }
+        .info { color: #74c0fc; }
+        #videoElement {
+            width: 320px;
+            height: 240px;
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+        #canvasElement {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>👁️ Eye Tracking - Modo Diagnóstico</h1>
+        
+        <div class="control-panel">
+            <div class="status-indicator">
+                <div class="status-dot" id="statusDot"></div>
+                <span id="statusText">Desconectado</span>
+            </div>
+            
+            <button class="btn" id="startButton" onclick="toggleTracking()">
+                Iniciar Eye Tracking
+            </button>
+            
+            <button class="btn" onclick="showDebugInfo()">
+                Mostrar Debug
+            </button>
+            
+            <button class="btn" onclick="testFunctionality()">
+                Test Completo
+            </button>
+        </div>
+        
+        <div id="videoContainer" style="display: none;">
+            <h3>Vista de Cámara:</h3>
+            <video id="videoElement" autoplay muted></video>
+            <canvas id="canvasElement"></canvas>
+        </div>
+        
+        <div class="debug-info" id="debugInfo">
+            <div class="info">Sistema iniciado en modo diagnóstico...</div>
+        </div>
+    </div>
+    
+    <!-- Cursor virtual -->
+    <div class="virtual-cursor" id="virtualCursor"></div>
+    
+    <!-- Scripts simplificados -->
+    <script src="eye-tracking-simple.js"></script>
+    <script src="ml-engine-simple.js"></script>
+    <script src="app.js"></script>
+    
+    <script>
+        let eyeTracker = null;
+        let isTracking = false;
+        
+        function log(message, type = 'info') {
+            const debugDiv = document.getElementById('debugInfo');
+            const time = new Date().toLocaleTimeString();
+            const className = type;
+            debugDiv.innerHTML += `<div class="${className}">[${time}] ${message}</div>`;
+            debugDiv.scrollTop = debugDiv.scrollHeight;
+        }
+        
+        async function toggleTracking() {
+            const button = document.getElementById('startButton');
+            const statusDot = document.getElementById('statusDot');
+            const statusText = document.getElementById('statusText');
+            const videoContainer = document.getElementById('videoContainer');
+            const virtualCursor = document.getElementById('virtualCursor');
+            
+            if (!isTracking) {
+                try {
+                    log('Iniciando eye tracking...', 'info');
+                    button.disabled = true;
+                    statusText.textContent = 'Conectando...';
+                    
+                    // Crear instancia de tracker
+                    eyeTracker = new EyeTracker();
+                    await eyeTracker.startTracking();
+                    
+                    // Actualizar UI
+                    isTracking = true;
+                    button.textContent = 'Detener Eye Tracking';
+                    button.disabled = false;
+                    statusDot.classList.add('connected');
+                    statusText.textContent = 'Conectado';
+                    videoContainer.style.display = 'block';
+                    virtualCursor.classList.add('active');
+                    
+                    log('✅ Eye tracking iniciado correctamente', 'success');
+                    
+                } catch (error) {
+                    log(`❌ Error: ${error.message}`, 'error');
+                    button.disabled = false;
+                    statusText.textContent = 'Error';
+                }
+            } else {
+                // Detener tracking
+                eyeTracker.stopTracking();
+                isTracking = false;
+                button.textContent = 'Iniciar Eye Tracking';
+                statusDot.classList.remove('connected');
+                statusText.textContent = 'Desconectado';
+                videoContainer.style.display = 'none';
+                virtualCursor.classList.remove('active');
+                
+                log('🛑 Eye tracking detenido', 'info');
+            }
+        }
+        
+        function showDebugInfo() {
+            if (!eyeTracker) {
+                log('❌ Eye tracker no inicializado', 'error');
+                return;
+            }
+            
+            const stats = eyeTracker.getTrackingStats();
+            const diagnosis = eyeTracker.diagnosePupilTracking();
+            
+            log('📊 Estadísticas de tracking:', 'info');
+            log(`   Confianza: ${(stats.averageConfidence * 100).toFixed(1)}%`, 'info');
+            log(`   Estabilidad: ${(stats.trackingStability * 100).toFixed(1)}%`, 'info');
+            log(`   Estado: ${diagnosis.overallHealth}`, 'info');
+        }
+        
+        async function testFunctionality() {
+            log('🧪 Iniciando test completo...', 'info');
+            
+            // Test 1: Compatibilidad
+            log('Test 1: Compatibilidad del navegador', 'info');
+            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                log('✅ getUserMedia disponible', 'success');
+            } else {
+                log('❌ getUserMedia no disponible', 'error');
+                return;
+            }
+            
+            // Test 2: Canvas
+            log('Test 2: Canvas 2D', 'info');
+            try {
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                if (ctx) {
+                    log('✅ Canvas 2D funcionando', 'success');
+                } else {
+                    log('❌ Canvas 2D no disponible', 'error');
+                }
+            } catch (e) {
+                log(`❌ Error en Canvas: ${e.message}`, 'error');
+            }
+            
+            // Test 3: Clases
+            log('Test 3: Clases JavaScript', 'info');
+            try {
+                const testTracker = new EyeTracker();
+                log('✅ EyeTracker instanciable', 'success');
+                
+                const testML = new EyeTrackingML();
+                log('✅ EyeTrackingML instanciable', 'success');
+            } catch (e) {
+                log(`❌ Error en clases: ${e.message}`, 'error');
+            }
+            
+            // Test 4: Eventos
+            log('Test 4: Sistema de eventos', 'info');
+            try {
+                const testEvent = new CustomEvent('test');
+                log('✅ CustomEvent funcionando', 'success');
+            } catch (e) {
+                log(`❌ Error en eventos: ${e.message}`, 'error');
+            }
+            
+            log('🏁 Test completo finalizado', 'info');
+        }
+        
+        // Event listeners
+        document.addEventListener('gazeUpdate', (e) => {
+            const cursor = document.getElementById('virtualCursor');
+            if (cursor) {
+                cursor.style.left = e.detail.x + 'px';
+                cursor.style.top = e.detail.y + 'px';
+            }
+        });
+        
+        document.addEventListener('trackingStarted', () => {
+            log('🎉 Evento trackingStarted recibido', 'success');
+        });
+        
+        // Inicialización
+        document.addEventListener('DOMContentLoaded', () => {
+            log('🚀 Aplicación cargada', 'success');
+            log('Haz click en "Test Completo" para verificar funcionalidad', 'info');
+        });
+        
+        // Manejo de errores
+        window.addEventListener('error', (e) => {
+            log(`💥 Error JavaScript: ${e.message}`, 'error');
+            console.error('Error detallado:', e);
+        });
+    </script>
+</body>
+</html>

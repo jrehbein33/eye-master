@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug - Eye Tracking</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #1a1a1a;
+            color: white;
+        }
+        .debug-panel {
+            background: #2a2a2a;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+        .error {
+            color: #ff6b6b;
+            background: rgba(255, 107, 107, 0.1);
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        .success {
+            color: #51cf66;
+            background: rgba(81, 207, 102, 0.1);
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        .info {
+            color: #74c0fc;
+            background: rgba(116, 192, 252, 0.1);
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #5a6fd8;
+        }
+        #video {
+            width: 320px;
+            height: 240px;
+            border: 1px solid #ccc;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔍 Diagnóstico Eye Tracking</h1>
+    
+    <div class="debug-panel">
+        <h2>1. Compatibilidad del Navegador</h2>
+        <div id="browserCompatibility"></div>
+    </div>
+    
+    <div class="debug-panel">
+        <h2>2. Acceso a Cámara</h2>
+        <button onclick="testCamera()">Probar Cámara</button>
+        <div id="cameraTest"></div>
+        <video id="video" autoplay muted style="display: none;"></video>
+    </div>
+    
+    <div class="debug-panel">
+        <h2>3. Carga de Scripts</h2>
+        <div id="scriptTest"></div>
+    </div>
+    
+    <div class="debug-panel">
+        <h2>4. APIs Disponibles</h2>
+        <div id="apiTest"></div>
+    </div>
+
+    <script>
+        // Test de compatibilidad del navegador
+        function checkBrowserCompatibility() {
+            const results = [];
+            
+            // Test getUserMedia
+            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                results.push('<div class="success">✅ getUserMedia disponible</div>');
+            } else {
+                results.push('<div class="error">❌ getUserMedia no disponible</div>');
+            }
+            
+            // Test FaceDetector
+            if ('FaceDetector' in window) {
+                results.push('<div class="success">✅ Face Detection API disponible</div>');
+            } else {
+                results.push('<div class="info">ℹ️ Face Detection API no disponible (fallback activado)</div>');
+            }
+            
+            // Test Canvas
+            try {
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                if (ctx) {
+                    results.push('<div class="success">✅ Canvas 2D disponible</div>');
+                } else {
+                    results.push('<div class="error">❌ Canvas 2D no disponible</div>');
+                }
+            } catch (e) {
+                results.push('<div class="error">❌ Error en Canvas: ' + e.message + '</div>');
+            }
+            
+            // Test localStorage
+            try {
+                localStorage.setItem('test', 'test');
+                localStorage.removeItem('test');
+                results.push('<div class="success">✅ localStorage disponible</div>');
+            } catch (e) {
+                results.push('<div class="error">❌ localStorage no disponible: ' + e.message + '</div>');
+            }
+            
+            document.getElementById('browserCompatibility').innerHTML = results.join('');
+        }
+        
+        // Test de cámara
+        async function testCamera() {
+            const resultDiv = document.getElementById('cameraTest');
+            const video = document.getElementById('video');
+            
+            try {
+                resultDiv.innerHTML = '<div class="info">🔄 Solicitando acceso a cámara...</div>';
+                
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: {
+                        width: { ideal: 640 },
+                        height: { ideal: 480 },
+                        frameRate: { ideal: 30 }
+                    }
+                });
+                
+                video.srcObject = stream;
+                video.style.display = 'block';
+                
+                resultDiv.innerHTML = '<div class="success">✅ Cámara funcionando correctamente</div>';
+                
+                // Test de captura de frame
+                setTimeout(() => {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = video.videoWidth;
+                    canvas.height = video.videoHeight;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(video, 0, 0);
+                    
+                    resultDiv.innerHTML += '<div class="success">✅ Captura de frames OK</div>';
+                }, 1000);
+                
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ Error de cámara: ${error.message}</div>`;
+                console.error('Camera error:', error);
+            }
+        }
+        
+        // Test de carga de scripts
+        function testScripts() {
+            const results = [];
+            
+            // Test KalmanFilter
+            try {
+                const kf = new KalmanFilter();
+                results.push('<div class="success">✅ KalmanFilter cargado</div>');
+            } catch (e) {
+                results.push('<div class="error">❌ Error en KalmanFilter: ' + e.message + '</div>');
+            }
+            
+            // Test EyeTrackingML
+            try {
+                const ml = new EyeTrackingML();
+                results.push('<div class="success">✅ EyeTrackingML cargado</div>');
+            } catch (e) {
+                results.push('<div class="error">❌ Error en EyeTrackingML: ' + e.message + '</div>');
+            }
+            
+            // Test EyeTracker
+            try {
+                const tracker = new EyeTracker();
+                results.push('<div class="success">✅ EyeTracker cargado</div>');
+            } catch (e) {
+                results.push('<div class="error">❌ Error en EyeTracker: ' + e.message + '</div>');
+            }
+            
+            // Test EyeControlApp
+            try {
+                const app = new EyeControlApp();
+                results.push('<div class="success">✅ EyeControlApp cargado</div>');
+            } catch (e) {
+                results.push('<div class="error">❌ Error en EyeControlApp: ' + e.message + '</div>');
+            }
+            
+            document.getElementById('scriptTest').innerHTML = results.join('');
+        }
+        
+        // Test de APIs
+        function testAPIs() {
+            const results = [];
+            
+            // Test performance
+            if (window.performance && window.performance.now) {
+                results.push('<div class="success">✅ Performance API disponible</div>');
+            } else {
+                results.push('<div class="error">❌ Performance API no disponible</div>');
+            }
+            
+            // Test requestAnimationFrame
+            if (window.requestAnimationFrame) {
+                results.push('<div class="success">✅ requestAnimationFrame disponible</div>');
+            } else {
+                results.push('<div class="error">❌ requestAnimationFrame no disponible</div>');
+            }
+            
+            // Test CustomEvent
+            try {
+                new CustomEvent('test');
+                results.push('<div class="success">✅ CustomEvent disponible</div>');
+            } catch (e) {
+                results.push('<div class="error">❌ CustomEvent no disponible</div>');
+            }
+            
+            document.getElementById('apiTest').innerHTML = results.join('');
+        }
+        
+        // Ejecutar tests al cargar
+        document.addEventListener('DOMContentLoaded', () => {
+            checkBrowserCompatibility();
+            testAPIs();
+        });
+        
+        // Cargar scripts y luego testear
+        const scripts = [
+            'eye-tracking.js',
+            'ml-engine.js',
+            'app.js'
+        ];
+        
+        let loadedScripts = 0;
+        
+        scripts.forEach(src => {
+            const script = document.createElement('script');
+            script.src = src;
+            script.onload = () => {
+                loadedScripts++;
+                if (loadedScripts === scripts.length) {
+                    testScripts();
+                }
+            };
+            script.onerror = (e) => {
+                document.getElementById('scriptTest').innerHTML += 
+                    `<div class="error">❌ Error cargando ${src}</div>`;
+            };
+            document.head.appendChild(script);
+        });
+    </script>
+</body>
+</html>

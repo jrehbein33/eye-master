@@ -1,0 +1,806 @@
+/* Reset y base */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: #333;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+.app-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+    position: relative;
+}
+
+/* Header */
+.header {
+    text-align: center;
+    background: rgba(255, 255, 255, 0.95);
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    margin-bottom: 30px;
+}
+
+.header h1 {
+    font-size: 3rem;
+    font-weight: 700;
+    color: #4a5568;
+    margin-bottom: 10px;
+}
+
+.header p {
+    font-size: 1.2rem;
+    color: #718096;
+    margin-bottom: 20px;
+}
+
+.status-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 20px;
+    background: #f7fafc;
+    border-radius: 25px;
+    border: 2px solid #e2e8f0;
+}
+
+.status-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #e53e3e;
+    animation: pulse 2s infinite;
+}
+
+.status-dot.connected {
+    background: #38a169;
+}
+
+.status-text {
+    font-weight: 600;
+    color: #4a5568;
+}
+
+@keyframes pulse {
+    0% { opacity: 1; }
+    50% { opacity: 0.5; }
+    100% { opacity: 1; }
+}
+
+/* Panel de configuración */
+.config-panel {
+    background: rgba(255, 255, 255, 0.95);
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    margin-bottom: 30px;
+}
+
+.config-panel h2 {
+    font-size: 1.8rem;
+    color: #4a5568;
+    margin-bottom: 25px;
+    text-align: center;
+}
+
+.config-group {
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.config-group label {
+    font-weight: 600;
+    color: #4a5568;
+    min-width: 200px;
+}
+
+.config-group input[type="range"] {
+    flex: 1;
+    min-width: 200px;
+    height: 8px;
+    border-radius: 4px;
+    background: #e2e8f0;
+    outline: none;
+    -webkit-appearance: none;
+}
+
+.config-group input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #667eea;
+    cursor: pointer;
+    border: 2px solid #fff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+.config-group input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-right: 10px;
+}
+
+.start-btn {
+    width: 100%;
+    padding: 15px 30px;
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: white;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-top: 20px;
+}
+
+.start-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+}
+
+.start-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* Controles ML */
+.ml-controls {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+    flex-wrap: wrap;
+}
+
+.ml-btn {
+    padding: 10px 20px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: white;
+    background: linear-gradient(135deg, #9c27b0 0%, #673ab7 100%);
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    flex: 1;
+    min-width: 120px;
+}
+
+.ml-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(156, 39, 176, 0.4);
+}
+
+/* Panel flotante de estadísticas ML */
+.ml-stats-floating-panel {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: white;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+    z-index: 2000;
+    max-width: 800px;
+    max-height: 90vh;
+    overflow-y: auto;
+    display: none;
+}
+
+.ml-stats-panel h3 {
+    color: #4a5568;
+    margin-bottom: 25px;
+    border-bottom: 3px solid #667eea;
+    padding-bottom: 15px;
+    text-align: center;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-size: 1.5rem;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 25px;
+    margin-bottom: 25px;
+}
+
+.stat-section {
+    background: #f8fafc;
+    padding: 20px;
+    border-radius: 10px;
+    border-left: 4px solid #667eea;
+}
+
+.stat-section h4 {
+    color: #667eea;
+    margin-bottom: 15px;
+    font-size: 1.1rem;
+}
+
+.stat-item {
+    margin-bottom: 12px;
+    padding: 10px;
+    background: white;
+    border-radius: 8px;
+    border-left: 3px solid #e2e8f0;
+    transition: all 0.3s ease;
+}
+
+.stat-item:hover {
+    border-left-color: #667eea;
+    transform: translateX(5px);
+}
+
+.recommendations-section {
+    background: #f0fff4;
+    padding: 20px;
+    border-radius: 10px;
+    border-left: 4px solid #38a169;
+    margin-bottom: 25px;
+}
+
+.recommendations-section h4 {
+    color: #38a169;
+    margin-bottom: 15px;
+}
+
+.recommendation-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.recommendation-item {
+    background: white;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid #c6f6d5;
+}
+
+.confidence {
+    font-size: 0.9rem;
+    color: #666;
+    font-style: italic;
+}
+
+.fatigue-fresh { color: #38a169; font-weight: bold; }
+.fatigue-moderate { color: #ed8936; font-weight: bold; }
+.fatigue-tired { color: #e53e3e; font-weight: bold; }
+
+.improvements-list {
+    background: #fffaf0;
+    padding: 15px;
+    border-radius: 8px;
+    border: 1px solid #fbd38d;
+}
+
+.improvement-item {
+    margin-bottom: 8px;
+    padding: 8px;
+    background: white;
+    border-radius: 5px;
+    border-left: 3px solid #ed8936;
+    color: #c53030;
+}
+
+.ml-controls {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 20px 0;
+    border-top: 2px solid #e2e8f0;
+}
+
+.ml-controls button {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    min-width: 140px;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+}
+
+.btn-secondary {
+    background: linear-gradient(135deg, #4299e1, #3182ce);
+    color: white;
+}
+
+.btn-success {
+    background: linear-gradient(135deg, #48bb78, #38a169);
+    color: white;
+}
+
+.btn-info {
+    background: linear-gradient(135deg, #4fd1c7, #38b2ac);
+    color: white;
+}
+
+.btn-danger {
+    background: linear-gradient(135deg, #fc8181, #e53e3e);
+    color: white;
+}
+
+.ml-controls button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+}
+
+/* Responsive para panel ML */
+@media (max-width: 768px) {
+    .ml-stats-floating-panel {
+        max-width: 95vw;
+        padding: 20px;
+    }
+    
+    .stats-grid {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+    
+    .recommendation-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .ml-controls {
+        flex-direction: column;
+    }
+    
+    .ml-controls button {
+        min-width: auto;
+        width: 100%;
+    }
+}
+
+/* Área de control principal */
+.control-area {
+    background: rgba(255, 255, 255, 0.95);
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    position: relative;
+    min-height: 500px;
+}
+
+/* Cursor virtual */
+.virtual-cursor {
+    position: fixed; /* Cambiado de absolute a fixed para mejor rendimiento */
+    width: 20px;
+    height: 20px;
+    background: #ff6b6b;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 1000;
+    transition: transform 0.05s ease-out; /* Transición más rápida y suave */
+    box-shadow: 0 0 15px rgba(255, 107, 107, 0.6);
+    display: none;
+    will-change: transform; /* Optimización para animaciones */
+}
+
+.virtual-cursor.active {
+    display: block;
+}
+
+.virtual-cursor.dwelling {
+    animation: dwellPulse 0.5s infinite;
+    background: #ffd93d;
+    box-shadow: 0 0 20px rgba(255, 217, 61, 0.8);
+}
+
+@keyframes dwellPulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.3); }
+    100% { transform: scale(1); }
+}
+
+/* Área de prueba */
+.test-area {
+    margin-bottom: 30px;
+}
+
+.test-area h3 {
+    font-size: 1.5rem;
+    color: #4a5568;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.test-buttons {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.test-btn {
+    padding: 15px 30px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: white;
+    background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    min-width: 120px;
+}
+
+.test-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(76, 175, 80, 0.4);
+}
+
+.test-btn.clicked {
+    background: #ff9800;
+    animation: clickFeedback 0.3s ease;
+}
+
+@keyframes clickFeedback {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+    100% { transform: scale(1); }
+}
+
+.test-text {
+    text-align: center;
+}
+
+.test-text input {
+    width: 100%;
+    max-width: 400px;
+    padding: 15px;
+    font-size: 1.1rem;
+    border: 2px solid #e2e8f0;
+    border-radius: 10px;
+    text-align: center;
+    background: #f7fafc;
+}
+
+/* Teclado virtual */
+.virtual-keyboard {
+    background: #f7fafc;
+    padding: 20px;
+    border-radius: 15px;
+    border: 2px solid #e2e8f0;
+}
+
+.virtual-keyboard.hidden {
+    display: none;
+}
+
+.keyboard-row {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+}
+
+.key {
+    min-width: 50px;
+    height: 50px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #4a5568;
+    background: white;
+    border: 2px solid #e2e8f0;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.key:hover {
+    background: #667eea;
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+}
+
+.key.space {
+    min-width: 200px;
+}
+
+.key.delete {
+    min-width: 80px;
+    background: #fed7d7;
+    color: #c53030;
+}
+
+.key.delete:hover {
+    background: #fc8181;
+    color: white;
+}
+
+.key.active {
+    background: #667eea;
+    color: white;
+    transform: scale(1.1);
+}
+
+/* Elementos ocultos */
+.hidden {
+    display: none !important;
+}
+
+#videoElement,
+#canvasElement {
+    display: none;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .app-container {
+        padding: 10px;
+    }
+    
+    .header h1 {
+        font-size: 2rem;
+    }
+    
+    .config-group {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .config-group label {
+        min-width: auto;
+    }
+    
+    .test-buttons {
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .keyboard-row {
+        gap: 4px;
+    }
+    
+    .key {
+        min-width: 40px;
+        height: 40px;
+        font-size: 0.9rem;
+    }
+    
+    .key.space {
+        min-width: 150px;
+    }
+}
+
+/* Efectos de accesibilidad */
+.high-contrast {
+    filter: contrast(150%);
+}
+
+.large-text {
+    font-size: 1.2em;
+}
+
+/* Animaciones de feedback */
+.element-focused {
+    outline: 3px solid #667eea;
+    outline-offset: 2px;
+}
+
+.dwell-progress {
+    position: relative;
+    overflow: hidden;
+}
+
+.dwell-progress::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    background: rgba(102, 126, 234, 0.3);
+    animation: dwellProgress var(--dwell-time) linear;
+}
+
+@keyframes dwellProgress {
+    from { width: 0%; }
+    to { width: 100%; }
+}
+
+/* Nuevos estilos para tracking de pupila mejorado */
+.stat-item .stat-value.blinking {
+    color: #ff6b6b;
+    animation: blinkAlert 0.5s ease-in-out infinite alternate;
+}
+
+.stat-item .stat-value.open {
+    color: #51cf66;
+}
+
+@keyframes blinkAlert {
+    from { opacity: 0.7; }
+    to { opacity: 1; }
+}
+
+.params-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 10px;
+    font-size: 0.9em;
+}
+
+.param-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 8px;
+    background: var(--bg-secondary);
+    border-radius: 4px;
+}
+
+.diagnosis-status {
+    padding: 10px;
+    border-radius: 6px;
+    margin: 10px 0;
+    font-weight: bold;
+}
+
+.diagnosis-status.good {
+    background: rgba(81, 207, 102, 0.2);
+    color: #51cf66;
+    border: 1px solid #51cf66;
+}
+
+.diagnosis-status.fair {
+    background: rgba(255, 212, 59, 0.2);
+    color: #ffd43b;
+    border: 1px solid #ffd43b;
+}
+
+.diagnosis-status.poor {
+    background: rgba(255, 107, 107, 0.2);
+    color: #ff6b6b;
+    border: 1px solid #ff6b6b;
+}
+
+.diagnosis-issues, .diagnosis-recommendations {
+    margin: 15px 0;
+}
+
+.diagnosis-issues h5, .diagnosis-recommendations h5 {
+    margin: 0 0 8px 0;
+    font-size: 1em;
+}
+
+.diagnosis-issues ul, .diagnosis-recommendations ul {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.diagnosis-issues li, .diagnosis-recommendations li {
+    margin: 5px 0;
+    font-size: 0.9em;
+}
+
+.control-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 15px;
+}
+
+.control-buttons .btn {
+    flex: 1;
+    min-width: 120px;
+    font-size: 0.85em;
+    padding: 8px 12px;
+}
+
+.btn-warning {
+    background: linear-gradient(135deg, #ffd43b, #fab005);
+    color: #212529;
+}
+
+.btn-warning:hover {
+    background: linear-gradient(135deg, #fab005, #fd7e14);
+    transform: translateY(-1px);
+}
+
+/* Mejoras en el cursor virtual para mostrar estado de detección */
+.virtual-cursor.high-confidence {
+    box-shadow: 0 0 20px rgba(64, 192, 87, 0.6);
+    border-color: #40c057;
+}
+
+.virtual-cursor.low-confidence {
+    box-shadow: 0 0 20px rgba(255, 107, 107, 0.6);
+    border-color: #ff6b6b;
+    animation: lowConfidencePulse 1s ease-in-out infinite alternate;
+}
+
+@keyframes lowConfidencePulse {
+    from { opacity: 0.6; }
+    to { opacity: 1; }
+}
+
+/* Indicadores de estado en tiempo real */
+.tracking-indicators {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 1000;
+    pointer-events: none;
+}
+
+.tracking-indicator {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(0, 0, 0, 0.8);
+    color: white;
+    padding: 8px 12px;
+    border-radius: 20px;
+    font-size: 0.9em;
+    backdrop-filter: blur(10px);
+}
+
+.indicator-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #ff6b6b;
+}
+
+.indicator-dot.active {
+    background: #51cf66;
+    animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+/* Animación para feedback de parpadeo */
+@keyframes blinkFeedbackAnimation {
+    0% {
+        transform: scale(0.5);
+        opacity: 1;
+    }
+    50% {
+        transform: scale(1.2);
+        opacity: 0.8;
+    }
+    100% {
+        transform: scale(1.5);
+        opacity: 0;
+    }
+}
